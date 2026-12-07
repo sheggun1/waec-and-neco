@@ -9,8 +9,8 @@
 <form id="regForm" onsubmit="submitForm(event)"><div class="grid">
 <div class="field wide"><label>Select candidate from school database *</label><select id="studentId" required onchange="fillCandidateName()"><option value="">Loading students…</option></select><p class="note">Select the candidate's school record, then enter the names exactly as they should appear on the examination registration.</p></div>
 <div class="field"><label>Candidate surname *</label><input id="candidateSurname" autocomplete="family-name" required></div>
+<div class="field"><label>Candidate middle name</label><input id="candidateMiddleName" autocomplete="additional-name"></div>
 <div class="field"><label>Candidate first name *</label><input id="candidateFirstName" autocomplete="given-name" required></div>
-<div class="field wide"><label>Candidate middle name</label><input id="candidateMiddleName" autocomplete="additional-name"></div>
 <input type="hidden" id="examType" value="WAEC">
 <div class="field"><label>Examination year *</label><select id="examYear" required></select></div>
 <div class="field"><label>Date of birth *</label><input type="date" id="dateOfBirth" required></div>
