@@ -1,38 +1,43 @@
 # GTMC WAEC & NECO Registration Portal
 
-A standalone registration application for Greater Tomorrow Model College, Ado-Ekiti. It uses Google Apps Script, Google Sheets and Google Drive. It is separate from the GTMC school portal.
+Standalone registration system for Greater Tomorrow Model College, Ado-Ekiti.
 
-## Files
-- `Code.gs` — server-side registration, student database, authentication and spreadsheet setup.
-- `index.html` — mobile-friendly student/parent registration form and administrator dashboard.
+## Hosting architecture
+- **Frontend:** GitHub Pages (index.html)
+- **Backend:** Google Apps Script Web App (Code.gs)
+- **Database:** Google Sheets
+- **Uploads:** Google Drive
 
-## Installation
-1. Open [Google Apps Script](https://script.google.com/) and create a new **standalone** project named `GTMC WAEC NECO Registration`.
-2. Copy this repository's `Code.gs` into the Apps Script editor.
-3. Add an HTML file named exactly `index` and copy `index.html` into it.
-4. Save. Select `setupSystem` and run it once. Approve the Google Sheets and Drive permissions.
-5. In **Project Settings → Script Properties**, change `ADMIN_PASSWORD` to a strong private password. The initial setup value is `ChangeMe-2027!`; do not deploy with that password.
-6. Deploy → New deployment → Web app. Choose **Execute as: Me** and **Who has access: Anyone**.
-7. Copy the deployed web-app URL and share it with the intended parents/students.
+The GitHub Pages frontend communicates with Apps Script through the JSON API. It does not use google.script.run.
 
-## School administration
-1. Open the web-app URL and select **Administrator**.
-2. Sign in with the Script Property password.
-3. Add the school's students to the Student Database. Active students appear in the public registration form.
-4. Review submitted applications, update their status and add an administrator note. Export registrations as CSV when needed.
+## Backend setup / update
+1. Open the existing Google Apps Script project connected to the deployment URL configured in index.html.
+2. Replace its Code.gs with the latest Code.gs in this repository.
+3. Keep the existing Script Properties, spreadsheet ID, Drive folder ID and admin password. Do not run setup again if the database has already been initialized.
+4. Save, then choose Deploy → Manage deployments → Edit → New version → Deploy.
+5. The deployment must run as Me and be accessible to Anyone.
+6. Open the deployment URL once to confirm that the web app is deployed. The GitHub frontend uses this same URL.
 
-## Data created
-The setup creates a Google spreadsheet named `GTMC WAEC NECO Registration Database` with:
-- `Students`
-- `Registrations`
-- `Settings`
+For a fresh installation only: run setupSystem() once, authorize Sheets and Drive access, then set a strong ADMIN_PASSWORD in Script Properties before deployment. The initial setup password is ChangeMe-2027!; change it.
 
-It also creates a Drive folder for passport photographs. The spreadsheet and uploaded photographs are owned by the Google account that runs the setup.
+## Enable GitHub Pages
+1. Open the repository on GitHub.
+2. Go to Settings → Pages.
+3. Under Build and deployment, select Deploy from a branch.
+4. Select branch main and folder /(root), then Save.
+5. Wait for GitHub Pages to publish. The public URL will be:
+https://sheggun1.github.io/waec-and-neco/
+
+## Included features
+- Public candidate registration using the admin-managed student list
+- Mandatory 11-digit NIN and NIN slip image upload (JPG, PNG or WebP, max 2 MB)
+- WAEC as the default examination selection in the current public form
+- Compulsory subjects automatically included: English Language, General Mathematics, Livestock Farming, Citizenship and Heritage Studies, Digital Technologies
+- Science, Arts and Commercial elective groups
+- Admin sign-in, student management, registration review, status updates and CSV export
 
 ## Important
-- This application collects candidate information for the school's review and registration preparation. It does **not** register candidates directly with WAEC or NECO.
-- Confirm the correct subject combinations, candidate requirements, registration windows and official procedures with the examination bodies before final submission.
-- The public form displays active student names, admission numbers and class/arm so students can identify themselves. Anyone with the public link may be able to view that limited list; distribute the link appropriately.
-- Restrict access to the Apps Script project, spreadsheet and Drive folder to authorized school staff.
-- The passport photo limit is 2 MB. Use JPG, PNG or WebP.
-- After editing Apps Script code, deploy a new version through **Deploy → Manage deployments → Edit → New version → Deploy**.
+- This portal collects information for school verification and registration preparation. It does not register candidates directly with WAEC or NECO.
+- Confirm official subject requirements and examination procedures before final submission.
+- Keep the Apps Script project, spreadsheet and Drive folder restricted to authorized school staff.
+- After every Apps Script code change, deploy a new version of the web app.
