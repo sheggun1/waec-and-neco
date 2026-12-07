@@ -61,7 +61,7 @@ function setupSystem(){
 function db_(){const id=PropertiesService.getScriptProperties().getProperty('SPREADSHEET_ID');if(!id)throw new Error('Run setupSystem() first.');return SpreadsheetApp.openById(id);}
 function rows_(name){const sh=db_().getSheetByName(name);if(sh.getLastRow()<2)return [];const v=sh.getDataRange().getValues();return v.slice(1).map(r=>Object.fromEntries(v[0].map((h,i)=>[h,r[i]])));}
 function objRow_(headers,o){return headers.map(h=>o[h]===undefined?'':o[h]);}
-function publicStudents(){return rows_('Students').filter(s=>String(s.Active).toLowerCase()!=='false'&&s.Active!==0).map(s=>({id:s.StudentID,name:[s.Surname,s.FirstName,s.MiddleName].filter(String).join(' '),admissionNo:s.AdmissionNo,className:[s.Class,s.Arm].filter(String).join(' ')}));}
+function publicStudents(){return rows_('Students').filter(s=>String(s.Active).toLowerCase()!=='false'&&s.Active!==0).map(s=>({id:s.StudentID,name:[s.Surname,s.FirstName,s.MiddleName].filter(String).join(' '),surname:s.Surname||'',firstName:s.FirstName||'',middleName:s.MiddleName||'',admissionNo:s.AdmissionNo,className:[s.Class,s.Arm].filter(String).join(' ')}));}
 const REQUIRED_SUBJECTS = ['English Language','General Mathematics','Livestock Farming','Citizenship and Heritage Studies','Digital Technologies'];
 function submitRegistration(data){
   if(!data||!data.studentId||!data.examType||!data.examYear)throw new Error('Select the candidate, examination and year.');
