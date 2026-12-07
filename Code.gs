@@ -20,7 +20,7 @@ function doGet(e){
 }
 function doPost(e){
   try {
-    const raw=e&&e.parameter&&e.parameter.payload;
+    const raw=e&&e.postData&&e.postData.contents;
     if(!raw) throw new Error('Missing request payload.');
     const req=JSON.parse(raw), a=req.action, x=req.args||[];
     let data;
