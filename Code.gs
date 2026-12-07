@@ -41,7 +41,17 @@ function setupSystem(){
   let ss=SpreadsheetApp.getActiveSpreadsheet();
   if(!ss) ss=SpreadsheetApp.create('GTMC WAEC NECO Registration Database');
   PropertiesService.getScriptProperties().setProperty('SPREADSHEET_ID',ss.getId());
-  Object.keys(APP.HEADERS).forEach(n=>{let sh=ss.getSheetByName(n)||ss.insertSheet(n);if(sh.getLastRow()===0){sh.appendRow(APP.HEADERS[n]);sh.setFrozenRows(1);sh.getRange(1,1,1,APP.HEADERS[n].length).setFontWeight('bold').setBackground('#0756a8').setFontColor('#ffffff');}});
+  Object.keys(APP.HEADERS).forEach(n=>{
+    let sh=ss.getSheetByName(n)||ss.insertSheet(n);
+    if(sh.getLastRow()===0){
+      sh.appendRow(APP.HEADERS[n]);sh.setFrozenRows(1);
+      sh.getRange(1,1,1,APP.HEADERS[n].length).setFontWeight('bold').setBackground('#0756a8').setFontColor('#ffffff');
+    } else {
+      const existing=sh.getRange(1,1,1,Math.max(1,sh.getLastColumn())).getValues()[0].map(String);
+      const missing=APP.HEADERS[n].filter(header=>!existing.includes(header));
+      if(missing.length)sh.getRange(1,sh.getLastColumn()+1,1,missing.length).setValues([missing]);
+    }
+  });
   let folderId=PropertiesService.getScriptProperties().getProperty('PASSPORT_FOLDER_ID');
   if(!folderId){const folder=DriveApp.createFolder('GTMC WAEC NECO Passport Photographs');PropertiesService.getScriptProperties().setProperty('PASSPORT_FOLDER_ID',folder.getId());}
   const settings=ss.getSheetByName('Settings');if(settings.getLastRow()===1)settings.appendRow(['SchoolName',APP.NAME]);
