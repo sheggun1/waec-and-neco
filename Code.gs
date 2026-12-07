@@ -1,0 +1,55 @@
+/**
+ * Greater Tomorrow Model College — WAEC & NECO Registration
+ * Standalone Google Apps Script + Google Sheets application.
+ * Run setupSystem() once, set ADMIN_PASSWORD in Script Properties, then deploy as Web App.
+ */
+const APP = {
+  NAME: 'Greater Tomorrow Model College',
+  VERSION: '1.0.0',
+  HEADERS: {
+    Students: ['StudentID','AdmissionNo','Surname','FirstName','MiddleName','Class','Arm','Active','CreatedAt','UpdatedAt'],
+    Registrations: ['RegistrationID','SubmittedAt','ExamType','ExamYear','StudentID','StudentName','AdmissionNo','Class','Surname','FirstName','MiddleName','DateOfBirth','Gender','StateOfOrigin','LGA','Nationality','HomeTown','ResidentialAddress','NIN','StudentPhone','StudentEmail','FatherName','MotherName','GuardianName','GuardianPhone','AlternativePhone','GuardianAddress','SpecialNeeds','Subjects','PassportFileId','PassportUrl','Status','AdminNote'],
+    Settings: ['Key','Value']
+  }
+};
+function doGet(){return HtmlService.createHtmlOutputFromFile('index').setTitle(APP.NAME+' | WAEC & NECO Registration').addMetaTag('viewport','width=device-width, initial-scale=1');}
+function setupSystem(){
+  let ss=SpreadsheetApp.getActiveSpreadsheet();
+  if(!ss) ss=SpreadsheetApp.create('GTMC WAEC NECO Registration Database');
+  PropertiesService.getScriptProperties().setProperty('SPREADSHEET_ID',ss.getId());
+  Object.keys(APP.HEADERS).forEach(n=>{let sh=ss.getSheetByName(n)||ss.insertSheet(n);if(sh.getLastRow()===0){sh.appendRow(APP.HEADERS[n]);sh.setFrozenRows(1);sh.getRange(1,1,1,APP.HEADERS[n].length).setFontWeight('bold').setBackground('#0756a8').setFontColor('#ffffff');}});
+  let folderId=PropertiesService.getScriptProperties().getProperty('PASSPORT_FOLDER_ID');
+  if(!folderId){const folder=DriveApp.createFolder('GTMC WAEC NECO Passport Photographs');PropertiesService.getScriptProperties().setProperty('PASSPORT_FOLDER_ID',folder.getId());}
+  const settings=ss.getSheetByName('Settings');if(settings.getLastRow()===1)settings.appendRow(['SchoolName',APP.NAME]);
+  if(!PropertiesService.getScriptProperties().getProperty('ADMIN_PASSWORD'))PropertiesService.getScriptProperties().setProperty('ADMIN_PASSWORD','ChangeMe-2027!');
+  return {ok:true,spreadsheet:ss.getUrl(),message:'Setup complete. Change ADMIN_PASSWORD in Script Properties before deployment.'};
+}
+function db_(){const id=PropertiesService.getScriptProperties().getProperty('SPREADSHEET_ID');if(!id)throw new Error('Run setupSystem() first.');return SpreadsheetApp.openById(id);}
+function rows_(name){const sh=db_().getSheetByName(name);if(sh.getLastRow()<2)return [];const v=sh.getDataRange().getValues();return v.slice(1).map(r=>Object.fromEntries(v[0].map((h,i)=>[h,r[i]])));}
+function objRow_(headers,o){return headers.map(h=>o[h]===undefined?'':o[h]);}
+function publicStudents(){return rows_('Students').filter(s=>String(s.Active).toLowerCase()!=='false'&&s.Active!==0).map(s=>({id:s.StudentID,name:[s.Surname,s.FirstName,s.MiddleName].filter(String).join(' '),admissionNo:s.AdmissionNo,className:[s.Class,s.Arm].filter(String).join(' ')}));}
+function submitRegistration(data){
+  if(!data||!data.studentId||!data.examType||!data.examYear)throw new Error('Select your name, examination and year.');
+  const student=rows_('Students').find(s=>String(s.StudentID)===String(data.studentId)&&String(s.Active).toLowerCase()!=='false'&&s.Active!==0);
+  if(!student)throw new Error('Student record not found. Contact the school administrator.');
+  const sh=db_().getSheetByName('Registrations');
+  const duplicate=rows_('Registrations').some(r=>String(r.StudentID)===String(data.studentId)&&r.ExamType===data.examType&&String(r.ExamYear)===String(data.examYear)&&r.Status!=='Rejected');
+  if(duplicate)throw new Error('A registration for this examination and year already exists for this student.');
+  let photo={id:'',url:''};
+  if(data.passportData){const m=String(data.passportData).match(/^data:(image\/(?:jpeg|png|webp));base64,([\s\S]+)$/);if(!m)throw new Error('Passport must be JPG, PNG or WebP.');const bytes=Utilities.base64Decode(m[2]);if(bytes.length>2*1024*1024)throw new Error('Passport image must not exceed 2 MB.');const blob=Utilities.newBlob(bytes,m[1],'passport-'+student.StudentID+'.'+(m[1].split('/')[1]));const folder=DriveApp.getFolderById(PropertiesService.getScriptProperties().getProperty('PASSPORT_FOLDER_ID'));const f=folder.createFile(blob);photo={id:f.getId(),url:f.getUrl()};}
+  const h=APP.HEADERS.Registrations;
+  const o={RegistrationID:Utilities.getUuid(),SubmittedAt:new Date(),ExamType:data.examType,ExamYear:data.examYear,StudentID:student.StudentID,StudentName:[student.Surname,student.FirstName,student.MiddleName].filter(String).join(' '),AdmissionNo:student.AdmissionNo,Class:[student.Class,student.Arm].filter(String).join(' '),Surname:student.Surname,FirstName:student.FirstName,MiddleName:student.MiddleName,DateOfBirth:data.dateOfBirth,Gender:data.gender,StateOfOrigin:data.stateOfOrigin,LGA:data.lga,Nationality:data.nationality||'Nigerian',HomeTown:data.homeTown,ResidentialAddress:data.residentialAddress,NIN:data.nin,StudentPhone:data.studentPhone,StudentEmail:data.studentEmail,FatherName:data.fatherName,MotherName:data.motherName,GuardianName:data.guardianName,GuardianPhone:data.guardianPhone,AlternativePhone:data.alternativePhone,GuardianAddress:data.guardianAddress,SpecialNeeds:data.specialNeeds,Subjects:(data.subjects||[]).join(', '),PassportFileId:photo.id,PassportUrl:photo.url,Status:'Pending',AdminNote:''};
+  sh.appendRow(objRow_(h,o));return {ok:true,message:'Registration submitted successfully. The school will verify your details.'};
+}
+function adminLogin(password){const expected=PropertiesService.getScriptProperties().getProperty('ADMIN_PASSWORD');if(!expected||String(password)!==expected)throw new Error('Incorrect administrator password.');return {ok:true,token:Utilities.getUuid()};}
+function requireAdmin_(token){if(!token||!CacheService.getScriptCache().get('admin:'+token))throw new Error('Administrator session expired. Please sign in again.');}
+function adminLogin(password){const expected=PropertiesService.getScriptProperties().getProperty('ADMIN_PASSWORD');if(!expected||String(password)!==expected)throw new Error('Incorrect administrator password.');const token=Utilities.getUuid();CacheService.getScriptCache().put('admin:'+token,'1',21600);return {ok:true,token};}
+function adminData(token){requireAdmin_(token);return {students:rows_('Students'),registrations:rows_('Registrations').map(r=>({...r,SubmittedAt:r.SubmittedAt instanceof Date?r.SubmittedAt.toISOString():r.SubmittedAt}))};}
+function saveStudent(token,s){
+  requireAdmin_(token);if(!s||!s.surname||!s.firstName)throw new Error('Surname and first name are required.');
+  const sh=db_().getSheetByName('Students'),all=rows_('Students'),id=s.studentId||Utilities.getUuid(),idx=all.findIndex(x=>String(x.StudentID)===String(id));
+  const o={StudentID:id,AdmissionNo:s.admissionNo||'',Surname:s.surname.trim(),FirstName:s.firstName.trim(),MiddleName:s.middleName||'',Class:s.className||'',Arm:s.arm||'',Active:s.active!==false,CreatedAt:idx>=0?all[idx].CreatedAt:new Date(),UpdatedAt:new Date()};
+  const row=objRow_(APP.HEADERS.Students,o);if(idx>=0)sh.getRange(idx+2,1,1,row.length).setValues([row]);else sh.appendRow(row);return {ok:true};
+}
+function updateRegistration(token,id,status,note){requireAdmin_(token);const sh=db_().getSheetByName('Registrations'),data=sh.getDataRange().getValues(),headers=data[0],i=headers.indexOf('RegistrationID'),s=headers.indexOf('Status'),n=headers.indexOf('AdminNote');for(let r=1;r<data.length;r++)if(String(data[r][i])===String(id)){sh.getRange(r+1,s+1).setValue(status);sh.getRange(r+1,n+1).setValue(note||'');return {ok:true};}throw new Error('Registration not found.');}
+function exportRows(token){requireAdmin_(token);return rows_('Registrations');}
