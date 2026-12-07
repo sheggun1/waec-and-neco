@@ -12,7 +12,31 @@ const APP = {
     Settings: ['Key','Value']
   }
 };
-function doGet(){return HtmlService.createHtmlOutputFromFile('index').setTitle(APP.NAME+' | WAEC & NECO Registration').addMetaTag('viewport','width=device-width, initial-scale=1');}
+// GitHub Pages calls this project as a JSON API; the HTML frontend is hosted separately.
+function doGet(e){
+  const p=e&&e.parameter||{};
+  if(p.action==='publicStudents') return jsonOut_({ok:true,data:publicStudents()});
+  return jsonOut_({ok:false,error:'Unknown API action. Use the GitHub Pages frontend.'});
+}
+function doPost(e){
+  try {
+    const raw=e&&e.parameter&&e.parameter.payload;
+    if(!raw) throw new Error('Missing request payload.');
+    const req=JSON.parse(raw), a=req.action, x=req.args||[];
+    let data;
+    switch(a){
+      case 'publicStudents': data=publicStudents(); break;
+      case 'submitRegistration': data=submitRegistration(x[0]); break;
+      case 'adminLogin': data=adminLogin(x[0]); break;
+      case 'adminData': data=adminData(x[0]); break;
+      case 'saveStudent': data=saveStudent(x[0],x[1]); break;
+      case 'updateRegistration': data=updateRegistration(x[0],x[1],x[2],x[3]); break;
+      default: throw new Error('Unsupported API action.');
+    }
+    return jsonOut_({ok:true,data:data});
+  } catch(err) { return jsonOut_({ok:false,error:String(err&&err.message||err)}); }
+}
+function jsonOut_(value){return ContentService.createTextOutput(JSON.stringify(value)).setMimeType(ContentService.MimeType.JSON);}
 function setupSystem(){
   let ss=SpreadsheetApp.getActiveSpreadsheet();
   if(!ss) ss=SpreadsheetApp.create('GTMC WAEC NECO Registration Database');
@@ -57,3 +81,7 @@ function saveStudent(token,s){
 }
 function updateRegistration(token,id,status,note){requireAdmin_(token);const sh=db_().getSheetByName('Registrations'),data=sh.getDataRange().getValues(),headers=data[0],i=headers.indexOf('RegistrationID'),s=headers.indexOf('Status'),n=headers.indexOf('AdminNote');for(let r=1;r<data.length;r++)if(String(data[r][i])===String(id)){sh.getRange(r+1,s+1).setValue(status);sh.getRange(r+1,n+1).setValue(note||'');return {ok:true};}throw new Error('Registration not found.');}
 function exportRows(token){requireAdmin_(token);return rows_('Registrations');}
+
+
+// Simple API health check. Deploy this Apps Script as a Web App (execute as owner).
+function apiHealth(){return {ok:true,version:APP.VERSION,service:'GTMC WAEC NECO API'};}
