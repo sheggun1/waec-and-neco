@@ -35,7 +35,7 @@
 <div class="panel"><div class="toolbar"><h3 style="margin-right:auto">Examination Registrations</h3><select id="filterExam" onchange="renderRegs()"><option value="">All examinations</option><option>WAEC</option><option>NECO</option></select><button class="alt" onclick="exportCsv()">Export CSV</button></div><div class="tablewrap"><table><thead><tr><th>Date</th><th>Candidate</th><th>Exam</th><th>Year</th><th>Subjects</th><th>Status</th><th>Admin note</th><th>Update</th></tr></thead><tbody id="regsBody"></tbody></table></div></div></div></section>
 </main>
 <script>
-const APPS_SCRIPT_URL='https://script.google.com/macros/s/AKfycbzjFYm7ooPwcrhkL1OOG8L7oobnVivA5Qwo8Zp95x2wQtSlIjbtY7KxiRIpEDbHDT2oAw/exec';
+const APPS_SCRIPT_URL='https://script.google.com/macros/s/AKfycbwRubJG40k-wXv_-TPzWOSnRYDuFU_GBCzJLhiDk9eAPqxW-7w3lAPo6stolaLstzg/exec';
 const REQUIRED_SUBJECTS=['English Language','General Mathematics','Livestock Farming','Citizenship and Heritage Studies','Digital Technologies'];
 const STREAM_SUBJECTS={Science:['Biology','Chemistry','Physics','Agricultural Science','Further Mathematics','Geography','Technical Drawing','Physical Education','Health Education','Food and Nutrition'],Arts:['Literature-in-English','Government','Christian Religious Studies','Islamic Religious Studies','Yoruba','History','French','Arabic','Visual Arts','Music','Home Management'],Commercial:['Economics','Commerce','Financial Accounting','Accounting','Marketing','Office Practice']};
 let token='',students=[],registrations=[];
