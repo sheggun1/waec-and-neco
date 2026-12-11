@@ -57,7 +57,7 @@ function setupSystem(){
   if(!folderId){const folder=DriveApp.createFolder('GTMC WAEC NECO Passport Photographs');PropertiesService.getScriptProperties().setProperty('PASSPORT_FOLDER_ID',folder.getId());}
   const studentsSheet=ss.getSheetByName('Students');
   if(studentsSheet.getLastRow()===1){
-    const seeded=INITIAL_CANDIDATES.map((fullName,i)=>{const parts=fullName.trim().split(/\\s+/);return ['GTMC-'+String(i+1).padStart(3,'0'),'','',parts[0],parts.slice(1).join(' '),'SS 3','',true,new Date(),new Date()];});
+    const seeded=INITIAL_CANDIDATES.map((fullName,i)=>{const parts=fullName.trim().split(/\s+/);return ['GTMC-'+String(i+1).padStart(3,'0'),'',parts[0],parts[1]||'',parts.slice(2).join(' '),'SS 3','',true,new Date(),new Date()];});
     if(seeded.length)studentsSheet.getRange(2,1,seeded.length,APP.HEADERS.Students.length).setValues(seeded);
   }
   const settings=ss.getSheetByName('Settings');if(settings.getLastRow()===1)settings.appendRow(['SchoolName',APP.NAME]);
