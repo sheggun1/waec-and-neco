@@ -12,6 +12,7 @@ const APP = {
     Settings: ['Key','Value']
   }
 };
+const INITIAL_CANDIDATES = ["Ali Aafebayo","Abdurauf Lateef","Adenigba Joseph","Adeniran Samson","Afolayan Ayoola","Aina Demilade","Ajayi Richard","Ajayi Stephen","Ajetomobi John","Akerele Okikijesu","Akinkunmi Richard","Bakare Oluwatobiloba","Boboye Jahswill","Chuckwuema Somto","Ekeh Pascal","Ekundayo Ayomide","Ezekiel James","Fadamiro Darasimi","Ibijoju Jasper","Madukairo Christian","Ogungbe Enoch","Oladeji Okikiola","Olaniyan Timilehin","Olumide Ikeoluwa","Omotehinse Stephen","Onibon Blessing","Peter Goodluck","Pius Gideon","Rahmon Khaled","Abere Ireoluwa","Adedoyin Eniola","Adejumo Testimony","Agbaje Rachael","Agbetuyi Ayomide","Akinola Rejoice","Fajilade Inioluwa","Famoye Ruth","Ilugbemi Dominion","Joseph Adah","Kehinde Oluwatomilayo","Olaiya Temiloluwa","Olutoye Princess","Oluwajana Praise","Oluwatobi Iyanuoluwa","Oluyemi Iyanuoluwa","Peters Hephzibah","Oluwatemidayo Oyedayo"];
 // GitHub Pages calls this project as a JSON API; the HTML frontend is hosted separately.
 function doGet(e){
   const p=e&&e.parameter||{};
@@ -54,6 +55,11 @@ function setupSystem(){
   });
   let folderId=PropertiesService.getScriptProperties().getProperty('PASSPORT_FOLDER_ID');
   if(!folderId){const folder=DriveApp.createFolder('GTMC WAEC NECO Passport Photographs');PropertiesService.getScriptProperties().setProperty('PASSPORT_FOLDER_ID',folder.getId());}
+  const studentsSheet=ss.getSheetByName('Students');
+  if(studentsSheet.getLastRow()===1){
+    const seeded=INITIAL_CANDIDATES.map((fullName,i)=>{const parts=fullName.trim().split(/\\s+/);return ['GTMC-'+String(i+1).padStart(3,'0'),'','',parts[0],parts.slice(1).join(' '),'SS 3','',true,new Date(),new Date()];});
+    if(seeded.length)studentsSheet.getRange(2,1,seeded.length,APP.HEADERS.Students.length).setValues(seeded);
+  }
   const settings=ss.getSheetByName('Settings');if(settings.getLastRow()===1)settings.appendRow(['SchoolName',APP.NAME]);
   if(!PropertiesService.getScriptProperties().getProperty('ADMIN_PASSWORD'))PropertiesService.getScriptProperties().setProperty('ADMIN_PASSWORD','ChangeMe-2027!');
   return {ok:true,spreadsheet:ss.getUrl(),message:'Setup complete. Change ADMIN_PASSWORD in Script Properties before deployment.'};
