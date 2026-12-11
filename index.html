@@ -5,9 +5,9 @@
 </style></head><body>
 <header><div class="head"><div class="crest">GTMC</div><div><h1>GREATER TOMORROW MODEL COLLEGE</h1><div class="sub">WAEC & NECO CANDIDATE REGISTRATION</div></div></div></header>
 <main><div class="tabs"><button id="publicTab" onclick="show('public')">Student Registration</button><button class="alt" id="adminTab" onclick="show('admin')">Administrator</button></div>
-<section id="public"><div class="panel"><h2>Candidate Registration Form</h2><p class="note">Select your name from the school's student database, complete your details and submit. Ensure all information is accurate.</p><div id="studentLoad" class="note">Connecting to school database…</div>
+<section id="public"><div class="panel"><h2>Candidate Registration Form</h2><p class="note">Choose a candidate from the list if available, or enter the candidate's name manually. Ensure all information is accurate.</p><div id="studentLoad" class="note">Connecting to school database…</div>
 <form id="regForm" onsubmit="submitForm(event)"><div class="grid">
-<div class="field wide"><label>Select candidate from school database *</label><select id="studentId" onchange="fillCandidateName()"><option value="">Loading students…</option></select><p class="note">Select the candidate's school record, then enter the names exactly as they should appear on the examination registration.</p></div>
+<div class="field wide"><label>Select candidate from school database (optional)</label><select id="studentId" onchange="fillCandidateName()"><option value="">Loading students…</option></select><p class="note">Selection is optional. If the candidate is not listed, leave this blank and enter the candidate's names below.</p></div>
 <div class="field"><label>Candidate surname *</label><input id="candidateSurname" autocomplete="family-name" required></div>
 <div class="field"><label>Candidate middle name</label><input id="candidateMiddleName" autocomplete="additional-name"></div>
 <div class="field"><label>Candidate first name *</label><input id="candidateFirstName" autocomplete="given-name" required></div>
